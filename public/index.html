@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d0f0b" />
+    <meta
+      name="description"
+      content="Peerline is a private, peer-to-peer chat room. Messages travel directly between browsers."
+    />
+    <title>Peerline — peer-to-peer chat</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop-grid"></div>
+      <div class="backdrop-glow"></div>
+    </div>
+
+    <main class="app">
+      <section id="join-screen" class="join-screen">
+        <header class="join-header">
+          <a class="brand" href="/" aria-label="Peerline home">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+            <span class="brand-name">Peerline</span>
+          </a>
+          <span class="tagline">peer-to-peer chat</span>
+        </header>
+
+        <div class="join-layout">
+          <div class="hero">
+            <p class="eyebrow"><span></span> No middleman</p>
+            <h1>Talk directly.<br /><em>Leave no trace.</em></h1>
+            <p class="hero-copy">
+              Messages travel browser to browser. Cloudflare only helps the
+              people in a room find each other.
+            </p>
+
+            <ul class="feature-list" aria-label="How Peerline works">
+              <li>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M7 12h10M13 8l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span><strong>Direct messages.</strong> Chat goes over encrypted WebRTC data channels.</span>
+              </li>
+              <li>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M5 7.5h14M5 12h14M5 16.5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M18 16.5h1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span><strong>Nothing stored.</strong> No accounts, no database, no chat history.</span>
+              </li>
+              <li>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </span>
+                <span><strong>One link.</strong> Share a room code. Up to 16 people can join.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="join-card">
+            <div class="card-topline">
+              <span>Enter a room</span>
+              <div class="node-map" aria-hidden="true">
+                <i></i><span></span><i></i>
+              </div>
+            </div>
+
+            <form id="join-form" novalidate>
+              <div class="field">
+                <label for="name-input">Your name</label>
+                <input
+                  id="name-input"
+                  name="name"
+                  type="text"
+                  maxlength="24"
+                  autocomplete="nickname"
+                  spellcheck="false"
+                  placeholder="Ada"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="room-input">Room code</label>
+                <div class="room-row">
+                  <input
+                    id="room-input"
+                    name="room"
+                    type="text"
+                    maxlength="40"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="quiet-otter-482"
+                    required
+                  />
+                  <button id="new-room-button" class="ghost-button" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                      <circle cx="9" cy="8" r="1.6" fill="currentColor" />
+                      <circle cx="15" cy="16" r="1.6" fill="currentColor" />
+                    </svg>
+                    New
+                  </button>
+                </div>
+                <p class="field-hint">Letters, numbers and dashes.</p>
+              </div>
+
+              <p id="join-error" class="form-error" role="alert" hidden></p>
+
+              <button id="join-button" class="primary-button" type="submit">
+                <span>Enter room</span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 12h12M14 8l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </form>
+
+            <p class="fine-print">
+              No sign-up. No message history. Anyone with the room link can join.
+            </p>
+          </div>
+        </div>
+
+        <footer class="join-footer">
+          <span>Runs on Cloudflare's free plan</span>
+          <span aria-hidden="true">·</span>
+          <span>Chat is never stored</span>
+        </footer>
+      </section>
+
+      <section id="chat-screen" class="chat-screen" hidden>
+        <div class="chat-shell">
+          <header class="chat-header">
+            <div class="brand compact">
+              <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+              <span class="brand-name">Peerline</span>
+            </div>
+
+            <div class="room-summary">
+              <span class="mini-label">Room</span>
+              <strong id="room-name">—</strong>
+            </div>
+
+            <div class="header-actions">
+              <span
+                id="transport-status"
+                class="status-pill"
+                data-state="connecting"
+                role="status"
+              >
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="transport-text">Connecting</span>
+              </span>
+              <button id="leave-button" class="leave-button" type="button">
+                Leave
+              </button>
+            </div>
+          </header>
+
+          <section class="room-bar" aria-label="Room details">
+            <div class="invite-block">
+              <div>
+                <span class="mini-label">Invite link</span>
+                <p id="invite-hint" class="invite-hint">
+                  Send this link to someone you trust.
+                </p>
+              </div>
+              <button id="copy-invite-button" class="copy-button" type="button">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="8" y="8" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+                <span>Copy link</span>
+              </button>
+            </div>
+
+            <div class="people-block">
+              <div class="people-heading">
+                <span class="mini-label">People</span>
+                <span id="people-count" class="people-count">1 here</span>
+              </div>
+              <div id="peer-list" class="peer-list" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section
+            id="messages"
+            class="messages"
+            role="log"
+            aria-label="Messages"
+            aria-live="polite"
+          >
+            <div id="empty-state" class="empty-state">
+              <div class="empty-orbit" aria-hidden="true">
+                <span></span><span></span><i></i>
+              </div>
+              <h2>A quiet room, for now.</h2>
+              <p>
+                Copy the invite link and send it to someone. When they join,
+                your browsers connect directly.
+              </p>
+            </div>
+          </section>
+
+          <div class="composer-wrap">
+            <form id="message-form" class="composer">
+              <label class="sr-only" for="message-input">Message</label>
+              <input
+                id="message-input"
+                type="text"
+                maxlength="2000"
+                autocomplete="off"
+                placeholder="Waiting for someone to join…"
+                disabled
+              />
+              <button
+                id="send-button"
+                class="send-button"
+                type="submit"
+                aria-label="Send message"
+                disabled
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="m5 12 14-6-4.5 12-2.8-4.2L5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                  <path d="m11.7 13.8 3-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </button>
+            </form>
+            <p id="composer-hint" class="composer-hint">
+              Waiting for someone to join.
+            </p>
+          </div>
+        </div>
+
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+      </section>
+    </main>
+
+    <noscript>
+      <p class="noscript">Peerline needs JavaScript to open a WebRTC connection.</p>
+    </noscript>
+  </body>
+</html>
