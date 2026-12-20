@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 
 const MAX_PEERS = 16;
 const MAX_SIGNAL_BYTES = 64 * 1024;
+const ROOM_NAME = "peerline";
 
 interface Env {
   ROOMS: DurableObjectNamespace<ChatRoom>;
@@ -22,14 +23,6 @@ interface ClientSignal {
 interface ErrorMessage {
   type: "error";
   message: string;
-}
-
-function cleanRoom(value: string | null): string {
-  return (value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "")
-    .slice(0, 40);
 }
 
 function cleanName(value: string | null): string {
@@ -102,18 +95,13 @@ export default {
         return new Response("Expected a WebSocket upgrade", { status: 426 });
       }
 
-      const room = cleanRoom(url.searchParams.get("room"));
       const name = cleanName(url.searchParams.get("name"));
-
-      if (!/^[a-z0-9][a-z0-9-]{2,39}$/.test(room)) {
-        return new Response("Invalid room code", { status: 400 });
-      }
 
       if (!name) {
         return new Response("A display name is required", { status: 400 });
       }
 
-      const id = env.ROOMS.idFromName(room);
+      const id = env.ROOMS.idFromName(ROOM_NAME);
       return env.ROOMS.get(id).fetch(request);
     }
 
