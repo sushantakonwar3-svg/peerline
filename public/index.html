@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0d0f0b" />
     <meta
       name="description"
-      content="Peerline is a private, peer-to-peer chat room. Messages travel directly between browsers."
+      content="Peerline is a private, peer-to-peer chat room. Everyone on this page shares one room."
     />
     <title>Peerline — peer-to-peer chat</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -35,7 +35,7 @@
             <h1>Talk directly.<br /><em>Leave no trace.</em></h1>
             <p class="hero-copy">
               Messages travel browser to browser. Cloudflare only helps the
-              people in a room find each other.
+              people on this page find each other.
             </p>
 
             <ul class="feature-list" aria-label="How Peerline works">
@@ -63,14 +63,14 @@
                     <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6" />
                   </svg>
                 </span>
-                <span><strong>One link.</strong> Share a room code. Up to 16 people can join.</span>
+                <span><strong>One room.</strong> Share this page. Up to 16 people can join.</span>
               </li>
             </ul>
           </div>
 
           <div class="join-card">
             <div class="card-topline">
-              <span>Enter a room</span>
+              <span>Enter the room</span>
               <div class="node-map" aria-hidden="true">
                 <i></i><span></span><i></i>
               </div>
@@ -91,30 +91,12 @@
                 />
               </div>
 
-              <div class="field">
-                <label for="room-input">Room code</label>
-                <div class="room-row">
-                  <input
-                    id="room-input"
-                    name="room"
-                    type="text"
-                    maxlength="40"
-                    autocomplete="off"
-                    autocapitalize="none"
-                    spellcheck="false"
-                    placeholder="quiet-otter-482"
-                    required
-                  />
-                  <button id="new-room-button" class="ghost-button" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                      <circle cx="9" cy="8" r="1.6" fill="currentColor" />
-                      <circle cx="15" cy="16" r="1.6" fill="currentColor" />
-                    </svg>
-                    New
-                  </button>
-                </div>
-                <p class="field-hint">Letters, numbers and dashes.</p>
+              <div class="single-room-note">
+                <span class="node-map" aria-hidden="true"><i></i><span></span><i></i></span>
+                <p>
+                  <strong>One shared room.</strong>
+                  Everyone who opens this page joins the same chat.
+                </p>
               </div>
 
               <p id="join-error" class="form-error" role="alert" hidden></p>
@@ -128,7 +110,7 @@
             </form>
 
             <p class="fine-print">
-              No sign-up. No message history. Anyone with the room link can join.
+              No sign-up. No message history. Everyone who opens this page is in the same room.
             </p>
           </div>
         </div>
@@ -150,7 +132,7 @@
 
             <div class="room-summary">
               <span class="mini-label">Room</span>
-              <strong id="room-name">—</strong>
+              <strong>One room</strong>
             </div>
 
             <div class="header-actions">
@@ -172,9 +154,9 @@
           <section class="room-bar" aria-label="Room details">
             <div class="invite-block">
               <div>
-                <span class="mini-label">Invite link</span>
+                <span class="mini-label">Page link</span>
                 <p id="invite-hint" class="invite-hint">
-                  Send this link to someone you trust.
+                  Share this page with someone you trust.
                 </p>
               </div>
               <button id="copy-invite-button" class="copy-button" type="button">
@@ -206,10 +188,10 @@
               <div class="empty-orbit" aria-hidden="true">
                 <span></span><span></span><i></i>
               </div>
-              <h2>A quiet room, for now.</h2>
+              <h2>The room is quiet, for now.</h2>
               <p>
-                Copy the invite link and send it to someone. When they join,
-                your browsers connect directly.
+                Share this page link. When someone joins, your browsers
+                connect directly.
               </p>
             </div>
           </section>
