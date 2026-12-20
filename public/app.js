@@ -1,6 +1,5 @@
 "use strict";
 
-const ROOM_PATTERN = /^[a-z0-9][a-z0-9-]{2,39}$/;
 const NAME_LIMIT = 24;
 const MESSAGE_LIMIT = 2000;
 const RTC_CONFIG = {
@@ -14,27 +13,12 @@ const RTC_CONFIG = {
   ],
 };
 
-const ROOM_ADJECTIVES = [
-  "amber", "brisk", "calm", "clever", "cosmic", "crisp", "dusty",
-  "gentle", "golden", "hidden", "lively", "lucky", "mellow", "misty",
-  "nimble", "quiet", "rapid", "silver", "sunny", "tidy", "velvet", "wild",
-];
-
-const ROOM_NOUNS = [
-  "badger", "cedar", "comet", "cove", "finch", "harbor", "heron",
-  "lantern", "maple", "meadow", "orbit", "otter", "pine", "river",
-  "sparrow", "stone", "summit", "tiger", "willow", "wren",
-];
-
 const joinScreen = document.querySelector("#join-screen");
 const joinForm = document.querySelector("#join-form");
 const nameInput = document.querySelector("#name-input");
-const roomInput = document.querySelector("#room-input");
-const newRoomButton = document.querySelector("#new-room-button");
 const joinButton = document.querySelector("#join-button");
 const joinError = document.querySelector("#join-error");
 const chatScreen = document.querySelector("#chat-screen");
-const roomName = document.querySelector("#room-name");
 const transportStatus = document.querySelector("#transport-status");
 const transportText = document.querySelector("#transport-text");
 const leaveButton = document.querySelector("#leave-button");
@@ -50,7 +34,6 @@ const sendButton = document.querySelector("#send-button");
 const composerHint = document.querySelector("#composer-hint");
 const toast = document.querySelector("#toast");
 
-let activeRoom = "";
 let displayName = "";
 let self = null;
 let ws = null;
@@ -64,30 +47,12 @@ let reconnectTimer = null;
 let toastTimer = null;
 let toastHideTimer = null;
 
-function cleanRoom(value) {
-  return String(value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-}
-
 function cleanName(value) {
   return String(value ?? "")
     .replace(/[\u0000-\u001f\u007f]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, NAME_LIMIT);
-}
-
-function generateRoom() {
-  const adjective = ROOM_ADJECTIVES[Math.floor(Math.random() * ROOM_ADJECTIVES.length)];
-  const noun = ROOM_NOUNS[Math.floor(Math.random() * ROOM_NOUNS.length)];
-  const number = Math.floor(100 + Math.random() * 900);
-  return `${adjective}-${noun}-${number}`;
 }
 
 function readStoredName() {
@@ -357,14 +322,13 @@ function startSession() {
   teardownPeers();
   clearMessages();
 
-  roomName.textContent = activeRoom;
   messageInput.value = "";
   updateComposer();
   renderPeers();
 
   joinScreen.hidden = true;
   chatScreen.hidden = false;
-  document.title = `#${activeRoom} — Peerline`;
+  document.title = "Peerline — live chat";
   setTransportStatus("connecting", "Connecting");
 
   connectSignaling();
@@ -391,10 +355,9 @@ function leaveRoom() {
 
   chatScreen.hidden = true;
   joinScreen.hidden = false;
-  roomInput.value = activeRoom;
   document.title = "Peerline — peer-to-peer chat";
   setTransportStatus("connecting", "Connecting");
-  roomInput.focus();
+  nameInput.focus();
 }
 
 function handleJoin(event) {
@@ -402,7 +365,6 @@ function handleJoin(event) {
   clearJoinError();
 
   const nextName = cleanName(nameInput.value);
-  const nextRoom = cleanRoom(roomInput.value);
 
   if (!nextName) {
     showJoinError("Enter a name so the other people know who is talking.");
@@ -410,39 +372,19 @@ function handleJoin(event) {
     return;
   }
 
-  if (!ROOM_PATTERN.test(nextRoom)) {
-    showJoinError("Use 3–40 letters, numbers or dashes for the room code.");
-    roomInput.focus();
-    return;
-  }
-
   displayName = nextName;
-  activeRoom = nextRoom;
   nameInput.value = nextName;
-  roomInput.value = nextRoom;
   storeName(nextName);
-
-  history.replaceState(
-    null,
-    "",
-    `${location.pathname}${location.search}#${activeRoom}`,
-  );
   startSession();
-}
-
-function chooseNewRoom() {
-  roomInput.value = generateRoom();
-  roomInput.focus();
-  roomInput.select();
 }
 
 async function copyInvite() {
   const inviteUrl = new URL(location.href);
-  inviteUrl.hash = activeRoom;
+  inviteUrl.hash = "";
 
   try {
     await navigator.clipboard.writeText(inviteUrl.toString());
-    showToast("Invite link copied.");
+    showToast("Page link copied.");
     return;
   } catch {
     // Fall back for browsers that block the clipboard API.
@@ -465,7 +407,7 @@ async function copyInvite() {
   helper.remove();
 
   if (copied) {
-    showToast("Invite link copied.");
+    showToast("Page link copied.");
   } else {
     showToast("Could not copy. Use the address bar link.");
   }
@@ -522,7 +464,6 @@ function connectSignaling() {
   const generation = ++socketGeneration;
   const url = new URL("/api/ws", location.origin);
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  url.searchParams.set("room", activeRoom);
   url.searchParams.set("name", displayName);
 
   const socket = new WebSocket(url);
@@ -630,7 +571,7 @@ function handleWelcome(message) {
 
   if (!joinedBefore) {
     joinedBefore = true;
-    addSystemMessage("Room opened. Copy the invite link to bring someone in.");
+    addSystemMessage("You are in the room. Share this page link to bring someone in.");
   } else {
     addSystemMessage("Signaling restored. Rejoining the room.");
   }
@@ -955,28 +896,18 @@ function handleChatSubmit(event) {
 }
 
 function setup() {
-  let hashRoom = location.hash.slice(1);
-  try {
-    hashRoom = decodeURIComponent(hashRoom);
-  } catch {
-    // Keep the raw hash if it is not valid URI encoding.
+  if (location.hash) {
+    history.replaceState(null, "", `${location.pathname}${location.search}`);
   }
-  hashRoom = cleanRoom(hashRoom);
 
   nameInput.value = readStoredName();
-  roomInput.value = ROOM_PATTERN.test(hashRoom) ? hashRoom : generateRoom();
 
   joinForm.addEventListener("submit", handleJoin);
-  newRoomButton.addEventListener("click", chooseNewRoom);
   leaveButton.addEventListener("click", leaveRoom);
   copyInviteButton.addEventListener("click", () => void copyInvite());
   messageForm.addEventListener("submit", handleChatSubmit);
 
   nameInput.addEventListener("input", clearJoinError);
-  roomInput.addEventListener("input", clearJoinError);
-  roomInput.addEventListener("blur", () => {
-    roomInput.value = cleanRoom(roomInput.value);
-  });
 
   window.addEventListener("offline", () => {
     if (!leaving) setTransportStatus("offline", "Offline");
@@ -1001,11 +932,7 @@ function setup() {
     }
   });
 
-  if (nameInput.value) {
-    roomInput.focus();
-  } else {
-    nameInput.focus();
-  }
+  nameInput.focus();
 }
 
 setup();
