@@ -481,7 +481,9 @@ a:focus-visible {
 .join-footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 18px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
   font-family: var(--mono);
@@ -489,6 +491,27 @@ a:focus-visible {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #737a6c;
+}
+
+.join-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.made-by {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 0.72rem;
+  font-style: italic;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.made-by span {
+  color: var(--accent);
+  font-style: normal;
 }
 
 .chat-screen {
