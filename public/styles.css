@@ -509,9 +509,13 @@ a:focus-visible {
   color: var(--muted);
 }
 
-.made-by span {
+.made-by-heart {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 2px;
   color: var(--accent);
-  font-style: normal;
+  vertical-align: -1px;
 }
 
 .chat-screen {
