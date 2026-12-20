@@ -396,50 +396,35 @@ a:focus-visible {
   outline: none;
 }
 
-.room-row {
+.single-room-note {
   display: flex;
-  gap: 8px;
-}
-
-.room-row input {
-  min-width: 0;
-  font-family: var(--mono);
-  font-size: 0.88rem;
-  letter-spacing: -0.02em;
-}
-
-.ghost-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  height: 49px;
-  padding: 0 13px;
-  border: 1px solid var(--line-strong);
+  align-items: flex-start;
+  gap: 12px;
+  margin: 2px 0 21px;
+  padding: 13px;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: transparent;
+  background: rgba(201, 243, 108, 0.035);
+}
+
+.single-room-note .node-map {
+  flex: 0 0 auto;
+  margin-top: 5px;
+}
+
+.single-room-note p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.single-room-note strong {
+  display: block;
+  margin-bottom: 2px;
   color: var(--muted-bright);
   font-size: 0.76rem;
-  cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
-}
-
-.ghost-button:hover {
-  border-color: rgba(201, 243, 108, 0.4);
-  background: rgba(201, 243, 108, 0.05);
-  color: var(--text);
-}
-
-.ghost-button svg {
-  width: 16px;
-  height: 16px;
-}
-
-.field-hint {
-  margin: -1px 0 0;
-  font-size: 0.7rem;
-  color: #777e70;
+  font-weight: 600;
 }
 
 .form-error {
